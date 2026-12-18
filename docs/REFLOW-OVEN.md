@@ -5,6 +5,46 @@ project is how electronics got learned, and the oven is part of it.
 These notes keep what was learned the first time, so the next oven
 starts from it.
 
+## What reflow has to achieve
+
+Whatever the oven, the job is the same: every joint above the solder's
+melting point, and no part above its own limit.
+
+- Lead-free SAC305 melts at about 217°C; joints want about 230-245°C for
+  a short while to wet. Most parts are rated to about 250-260°C peak. So
+  the coldest joint must be above about 230 while the hottest part stays
+  under about 250.
+- That makes the real target one number: **the spread across the board
+  at peak, under about 15-20°C.** Everything else serves it. Ramp limits
+  (1-3°C/s) keep parts from cracking and flux from burning off early;
+  the soak lets slow parts (the BGA) catch up with fast ones before the
+  peak.
+- **How heat arrives decides the spread.** In air, nothing can get
+  hotter than the air: it is a ceiling. A lamp has no ceiling: a part
+  stops rising only when it loses heat as fast as it gains it, so a
+  dark, absorbing part under a lamp runs hot (the Samtec connector on
+  the dev board nearly melted). Still air carries heat poorly, though:
+  a rough estimate for a 100 × 64 mm board gives ~0.1°C/s in still air
+  30°C hotter, too slow for a ramp. Large, moderately hot surfaces facing
+  the board (top and bottom) heat it fast *and* evenly, by long-wave
+  radiation and by warming the air. That is what a preheated T962A's
+  walls became, and what a Controleo-style oven's elements are.
+- **The test for any oven:** one thermocouple at the coldest place
+  (under the BGA), one on the hottest part (a dark connector), and the
+  spread between them at peak. Each mod is judged by whether it shrinks
+  that number.
+
+The first time, profiles were designed from these parameters, not as
+lists of points: `profiling.py` in https://github.com/nelgau/reflow_remote
+builds one from the soak's range and slope, the peak and its time, and
+the ramp slopes, and the slopes were tuned to what the oven could
+deliver ("can the oven deliver this slope?" was the recurring question).
+Its later profile peaks at a setpoint of 220°C, just above liquidus; the
+setpoint is the oven's probes, not the board, so the board may well have
+run hotter. That repo (March 2021) is the remote that went with the
+firmware's last commit, with logs of real runs: a baseline for the next
+oven.
+
 ## The first one (2020-21)
 
 A T962A, bought during the pandemic and modified to reflow the dev board
