@@ -222,6 +222,9 @@ to read in an afternoon.
   LCD, keypad, thermocouples, heater and fan, bootloader entry) are
   proven on real ovens. Keep them, prove they behave the same, then
   delete everything above them, one piece at a time.
+- **Our own controller board** is an option for later, kept in reserve:
+  the mains power supply on the stock board makes it a bigger job than
+  it looks, so the stock board is simplified first.
 
 ## The board
 
@@ -298,6 +301,19 @@ pins, P0.8 and P0.9, drive the fan and the heater.
   - an independent over-temperature cutoff (a thermal fuse or bimetal
     thermostat in series with the lamps), if the oven has none. Before
     the oven is closed up for the last time.
+- **The watchdog.** The LPC214x has a hardware watchdog: if the program
+  stops checking in, the chip resets (and, with the heater line
+  defaulting to off, the lamps go out). Feed it only from the main loop,
+  never from an interrupt, or a stuck main loop with a live timer
+  interrupt keeps it happy while the oven heats. As far as Claude knows,
+  once enabled in reset mode it can't be turned off until the next
+  reset; confirm in the user manual.
+- **Test it by making it fire.** A test build (or hidden key combination)
+  turns the heater output on, disables interrupts and spins. Check that
+  the drive turns off within the timeout, the chip resets, and the
+  heater stays off after reset. First with a stand-in load (an LED or
+  indicator on the relay's control side, or a meter on the drive line),
+  then briefly with the lamps, someone standing there.
 - **In order of danger, not a strict sequence:** the chassis ground
   first, the moment the oven arrives; the heater default-off before any
   firmware of ours runs it; the thermal cutoff before it's closed up for
