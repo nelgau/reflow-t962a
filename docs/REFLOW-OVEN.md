@@ -301,6 +301,16 @@ pins, P0.8 and P0.9, drive the fan and the heater.
   - an independent over-temperature cutoff (a thermal fuse or bimetal
     thermostat in series with the lamps), if the oven has none. Before
     the oven is closed up for the last time.
+- **Before anything is flashed: `firmware/controller/src/config.h`.**
+  As imported (Helmut Raiger's last commit), it enables his own hardware
+  mods: `USE_FET_DRIVER` (FETs in place of the 74HC04 that drives the
+  opto-triacs, which *inverts* the drive: high means on),
+  `USE_SECONDARY_HEATER` and `USE_PRECISION_OPAMP`. On a stock board,
+  `USE_FET_DRIVER` would turn the heater on when the firmware means off.
+  Nelson turned all three off in 2020 (c8108d4 in the fork, "Disable
+  USE_SECONDARY_HEATER, USE_FET_DRIVER, and USE_PRECISION_OPAMP"); the
+  rebuild does the same, as its first change, checked against the real
+  board.
 - **The watchdog.** The LPC214x has a hardware watchdog: if the program
   stops checking in, the chip resets (and, with the heater line
   defaulting to off, the lamps go out). Feed it only from the main loop,
