@@ -71,6 +71,15 @@ since. What was done to it:
   steel is thick, and with no drill press the hole was drilled out as a
   ring of small holes and filed by hand, until fingers went numb.
 
+## The oven
+
+Bought Dec 18, 2026, on eBay: a Taian Puhui T-962A, produced June 2016
+(label "16.06"), AC 110 V / 60 Hz, 1500 W, the flat back with the fan
+behind a plain grille (no duct collar). Bought for a makerspace lab
+before 2019 and, by the seller's account, never used. The same
+generation as the first oven, the one the community firmware was
+written for.
+
 ## The guides followed
 
 - esden's write-up, short and long:
@@ -193,6 +202,27 @@ starts clean here:
   Then every profile starts from the same state.
 - **Profiles sent over serial**, never hard-coded.
 
+## The controller, kept small
+
+The controller can start a fire, so its program should be small enough
+to read in an afternoon.
+
+- **Its job:** drive the heater and fan, close the control loop, run the
+  state machine of a reflow (preheat, wait, profile, cool), enforce the
+  safety rules, speak one small framed protocol to our board, and show
+  its state on the LCD.
+- **Everything else moves out:** profile storage, the menus, the text
+  shell and its parser, logging formats. Profiles arrive over the link;
+  the computer's program does the rest.
+- **Two buttons matter:** *abort*, and *acknowledge*. A reflow preheats,
+  beeps when the oven is ready, and waits; the board goes in, the drawer
+  closes, and only the acknowledge button starts the profile. A person
+  at the oven starts every profile.
+- **Built by subtraction:** the community firmware's drivers (pin map,
+  LCD, keypad, thermocouples, heater and fan, bootloader entry) are
+  proven on real ovens. Keep them, prove they behave the same, then
+  delete everything above them, one piece at a time.
+
 ## The board
 
 A board of our own, on standoffs on the side wall of the electronics
@@ -259,8 +289,19 @@ pins, P0.8 and P0.9, drive the fan and the heater.
   it stays that way. No button clears it, only cutting the power.
 - **Check before heating.** At power-on, the controller confirms it can
   reach every thermocouple, or refuses to heat at all.
-- Check the reset pull-up (above, "The guides followed") on the new
-  oven before trusting it unattended.
+- **Firmware is not the last line.** A chip can hang, so two safeguards
+  that need no code:
+  - the heater's drive line defaults to off whenever the chip is in
+    reset or has crashed (a pull-down, if the board has none; check the
+    schematic, then the real board, and the reset pull-up above, "The
+    guides followed");
+  - an independent over-temperature cutoff (a thermal fuse or bimetal
+    thermostat in series with the lamps), if the oven has none. Before
+    the oven is closed up for the last time.
+- **In order of danger, not a strict sequence:** the chassis ground
+  first, the moment the oven arrives; the heater default-off before any
+  firmware of ours runs it; the thermal cutoff before it's closed up for
+  good. Other work goes on in between.
 
 ## Making the parts
 
