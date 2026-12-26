@@ -60,7 +60,11 @@ since. What was done to it:
   chips on one 1-wire bus, soldered to the pads the cold-junction sensor
   used. Four channels: two for the oven's own probes, two run outside the
   chassis, free for anything. The chips compensate their own cold
-  junction. Four was a choice, not a limit.
+  junction. Four was a choice, not a limit. Its published layout was
+  miserable to build: no room between the chips or to the board's edge,
+  and joints that couldn't be seen, so no telling whether they were
+  good. If the first oven's mods are redone before our own board, this
+  board is laid out again, by us, with room to solder and to inspect.
 - **Firmware.** The community firmware, then changes of our own (below,
   "The firmware"): telemetry over a serial line, and programming through
   the same lines with a USB-serial adapter. The controller enters
